@@ -1,0 +1,13 @@
+{
+  "motion": 1.0,
+  "audio": 0.9940476190476191,
+  "vision": 0.96,
+  "fusion": {
+    "auc": 0.924404837316128,
+    "fused_false_alarm_rate": 0.03596450256889304,
+    "naive_false_alarm_rate": 0.135450723960766,
+    "fused_recall": 0.6332945285215367,
+    "naive_recall": 0.8556461001164144
+  },
+  "route_model": "trained"
+}

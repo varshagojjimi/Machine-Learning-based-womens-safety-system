@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Women Safety System</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<div class="top">
+  <div class="brand"><b>Women Safety System</b><span>ML-based threat detection, emergency response and safe routes</span></div>
+  <div class="state"><span class="dot" id="monDot"></span><span id="monState">Not monitoring</span></div>
+</div>
+
+<div class="shell">
+<nav id="nav">
+  <button data-v="monitor" class="active">Monitor</button>
+  <button data-v="contacts">Profile &amp; contacts</button>
+  <button data-v="route">Safe route</button>
+  <button data-v="sim">Test scenarios</button>
+  <div class="sep"></div>
+  <small>Emergency: dial 112<br>Women helpline: 181</small>
+</nav>
+
+<main>
+  <div id="alertbar"></div>
+
+  <!-- ============ MONITOR ============ -->
+  <section class="view active" id="v-monitor">
+    <h2>Live monitoring</h2>
+    <p class="lead">Sensor readings are combined into one threat score. If it stays above the threshold you are asked to confirm that you are safe.</p>
+
+    <div class="panel">
+      <div class="meter-head"><div id="score">0%</div><div id="level" class="SAFE">Safe</div></div>
+      <div class="gauge" style="margin-top:12px"><div id="gbar"></div><i class="th" id="gth"></i></div>
+      <div class="scale"><span>0</span><span id="thlabel">alert threshold</span><span>100%</span></div>
+      <p class="mut" id="ctx" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <h3>Sensors</h3>
+        <table><thead><tr><th>Source</th><th>Reading</th><th>Detected</th></tr></thead><tbody id="mods"></tbody></table>
+      </div>
+      <div class="panel">
+        <h3>Controls</h3>
+        <div class="checks">
+          <label><input type="checkbox" id="cbLoc" checked> GPS</label>
+          <label><input type="checkbox" id="cbMot" checked> Motion</label>
+          <label><input type="checkbox" id="cbMic"> Microphone</label>
+          <label><input type="checkbox" id="cbCam"> Camera</label>
+        </div>
+        <div class="row"><button id="btnMon" disabled>Start monitoring</button>
+          <button class="danger" id="btnSOS" disabled>Hold 2 s for SOS</button></div>
+        <video id="cam" autoplay muted playsinline style="display:none"></video>
+        <p class="mut" id="sensorMsg">Create a profile first (Profile &amp; contacts). On a phone the sensors need HTTPS; no hardware? Use Test scenarios.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACTS ============ -->
+  <section class="view" id="v-contacts">
+    <h2>Profile &amp; trusted contacts</h2>
+    <p class="lead">Contacts receive your live location, photos and audio if an alert is sent.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Your profile</h3>
+        <label class="f">Name<input id="name" value="Varsha"></label>
+        <label class="f">Safe PIN (needed to cancel an active alert)<input id="pin" type="password" autocomplete="off"></label>
+        <label class="f">Duress PIN (appears to cancel, but the alert keeps running)<input id="duress" type="password" autocomplete="off"></label>
+        <div class="row"><button id="btnStart">Save profile</button><span class="mut" id="sid"></span></div>
+      </div>
+      <div class="panel" id="contactForm" style="opacity:.5;pointer-events:none">
+        <h3>Add a contact</h3>
+        <label class="f">Name<input id="cname"></label>
+        <label class="f">Phone<input id="cphone" placeholder="+91 ..."></label>
+        <label class="f">Email<input id="cemail"></label>
+        <div class="row"><button class="sec" id="btnAddC">Add contact</button></div>
+      </div>
+    </div>
+    <div class="panel"><h3>Saved contacts</h3><table id="ctable"></table></div>
+  </section>
+
+  <!-- ============ ROUTE ============ -->
+  <section class="view" id="v-route">
+    <h2>Safe route planner</h2>
+    <p class="lead">Click the map once for the start and once for the destination.</p>
+    <div class="panel">
+      <div class="row">
+        <label>Time of day (hour) <input id="hour" type="number" min="0" max="23.5" step="0.5" style="width:72px"></label>
+        <button id="btnRoute">Find route</button>
+        <button class="sec" id="btnHeat">Show street risk</button>
+        <button class="sec" id="btnMe">Use my location as start</button>
+        <span class="key mut"><i style="border-color:#3b6ea5;border-top-style:dashed"></i>fastest<i style="border-color:#2f6b4f"></i>safest</span>
+      </div>
+      <div id="map"></div>
+      <div id="routeInfo"></div>
+    </div>
+  </section>
+
+  <!-- ============ SIMULATOR ============ -->
+  <section class="view" id="v-sim">
+    <h2>Test scenarios</h2>
+    <p class="lead">Sends generated sensor data through the same pipeline as real sensors, so you can demonstrate every case without hardware.</p>
+    <div class="panel"><div class="simgrid" id="sims"></div></div>
+    <div class="panel"><h3>Result</h3><pre id="simlog">Run a scenario to see the threat score step by step.</pre></div>
+  </section>
+</main>
+</div>
+
+<div id="modal"><div class="box">
+  <h2>Are you safe?</h2>
+  <p class="mut" id="mreason"></p>
+  <div id="mcount">20</div>
+  <p>If you do not respond, an alert with your live location is sent to your trusted contacts.</p>
+  <div class="row"><input id="mpin" type="password" placeholder="PIN (if set)" size="10">
+    <button class="good" id="btnSafe">I am safe</button><button class="danger" id="btnNow">Send alert now</button></div>
+</div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body></html>

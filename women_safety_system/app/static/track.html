@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live location - emergency</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="/static/style.css">
+<style>#map{height:62vh}.wrap{max-width:980px;margin:0 auto;padding:20px}</style></head><body>
+<div class="top"><div class="brand"><b>Women Safety System</b><span>Live emergency tracking</span></div><div class="state"><span class="dot on"></span><span id="st">loading</span></div></div>
+<div class="wrap">
+ <div id="info" class="panel"></div>
+ <div id="map"></div>
+ <p id="ev" class="mut"></p>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const id = location.pathname.split('/').pop(); let map, mk, ln;
+async function tick() {
+  const r = await fetch('/api/incidents/' + id);
+  if (!r.ok) { document.getElementById('info').textContent = 'This incident was not found.'; return; }
+  const d = await r.json(), t = d.trail, last = t[t.length - 1];
+  const status = d.status.replace(/_/g, ' ').toLowerCase();
+  document.getElementById('st').textContent = status;
+  document.getElementById('info').innerHTML = `<h3>${d.user} may need help</h3>
+    <p style="margin:6px 0">Status: <b>${status}</b>. Reason: ${d.trigger}. Threat score ${(d.score * 100).toFixed(0)}%.</p>` +
+    (d.nearby_services && d.nearby_services.length ? `<p class="mut" style="margin:0">Nearest services: ${d.nearby_services.map(s => s.name + ' (' + s.distance_m + ' m)').join(', ')}</p>` : '') +
+    '<p class="mut" style="margin:6px 0 0">Emergency number in India: 112</p>';
+  document.getElementById('ev').innerHTML = d.evidence.length ? 'Evidence: ' + d.evidence.map(u => `<a href="${u}" target="_blank">${u.split('/').pop()}</a>`).join(', ') : '';
+  if (last) {
+    const p = [last.lat, last.lon];
+    if (!map) { map = L.map('map').setView(p, 16); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap'}).addTo(map); mk = L.marker(p).addTo(map); ln = L.polyline([], {color: '#b3261e', weight: 4}).addTo(map); }
+    mk.setLatLng(p); ln.setLatLngs(t.map(x => [x.lat, x.lon])); map.panTo(p);
+  }
+}
+tick(); setInterval(tick, 3000);
+</script></body></html>

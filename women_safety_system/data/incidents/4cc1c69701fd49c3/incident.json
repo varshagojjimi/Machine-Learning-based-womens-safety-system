@@ -1,0 +1,37 @@
+{
+  "id": "4cc1c69701fd49c3",
+  "session_id": "a715bcd09a8d",
+  "user": "Varsha",
+  "status": "ALERT_SENT",
+  "created": 1797056327.319631,
+  "deadline": 1797056347.319631,
+  "trigger": "manual SOS button",
+  "score": 1.0,
+  "level": "CRITICAL",
+  "module_scores": {
+    "motion": null,
+    "audio": 0.0,
+    "vision": 0.9577993703596125
+  },
+  "location": {
+    "lat": 13.622382304563248,
+    "lon": 79.28706626412867,
+    "accuracy": 95.0,
+    "speed": null,
+    "ts": 1797056315.8404248
+  },
+  "alert": null,
+  "history": [
+    [
+      1797056327.319631,
+      "PENDING_CONFIRMATION",
+      "manual SOS button"
+    ],
+    [
+      1797056327.319631,
+      "ALERT_SENT",
+      "manual SOS button"
+    ]
+  ],
+  "alert_time": 1797056327.319631
+}
